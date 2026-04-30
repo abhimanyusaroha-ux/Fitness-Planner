@@ -5,6 +5,9 @@ import Landing from './pages/Landing'
 import Auth from './pages/Auth'
 import Onboarding from './pages/Onboarding'
 import Dashboard from './pages/Dashboard'
+import Workout from './pages/Workout'
+import PostWorkout from './pages/PostWorkout'
+import CheckIn from './pages/CheckIn'
 import ComingSoon from './pages/ComingSoon'
 import type { JSX } from 'react'
 
@@ -73,7 +76,7 @@ export default function App() {
           element={
             <RequireAuth>
               <RequireOnboarding>
-                <ComingSoon title="Active Workout" />
+                <Workout />
               </RequireOnboarding>
             </RequireAuth>
           }
@@ -83,7 +86,7 @@ export default function App() {
           element={
             <RequireAuth>
               <RequireOnboarding>
-                <ComingSoon title="Post-Workout Feedback" />
+                <PostWorkout />
               </RequireOnboarding>
             </RequireAuth>
           }
@@ -93,7 +96,7 @@ export default function App() {
           element={
             <RequireAuth>
               <RequireOnboarding>
-                <ComingSoon title="Daily Check-in" />
+                <CheckIn />
               </RequireOnboarding>
             </RequireAuth>
           }

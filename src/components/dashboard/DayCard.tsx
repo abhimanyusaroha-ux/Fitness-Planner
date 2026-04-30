@@ -11,6 +11,7 @@ interface Props {
   log?: WorkoutLog
   isToday: boolean
   index: number
+  onSkip?: (day: PlanDay) => void
 }
 
 const TYPE_LABELS: Record<PlanDay['type'], string> = {
@@ -27,7 +28,7 @@ const TYPE_COLOR: Record<PlanDay['type'], string> = {
   flex: 'text-accent-yellow border-accent-yellow/30 bg-accent-yellow/10',
 }
 
-export default function DayCard({ day, log, isToday, index }: Props) {
+export default function DayCard({ day, log, isToday, index, onSkip }: Props) {
   const [open, setOpen] = useState(false)
   const status = log?.status ?? 'pending'
   const isPast = !isToday && new Date(day.date + 'T23:59:59') < new Date()
@@ -152,14 +153,28 @@ export default function DayCard({ day, log, isToday, index }: Props) {
           </span>
         )}
         {status === 'pending' && day.type !== 'rest' && isToday && (
-          <Link to={`/workout/${day.day}`} className="btn-primary flex-1 text-center">
-            Start Workout →
-          </Link>
+          <>
+            <Link to={`/workout/${day.day}`} className="btn-primary flex-1 text-center">
+              Start Workout →
+            </Link>
+            {onSkip && (
+              <button onClick={() => onSkip(day)} className="btn-ghost text-xs">
+                Skip
+              </button>
+            )}
+          </>
         )}
         {status === 'pending' && day.type !== 'rest' && isFuture && (
-          <button onClick={() => setOpen(true)} className="btn-outline flex-1">
-            Preview
-          </button>
+          <>
+            <button onClick={() => setOpen(o => !o)} className="btn-outline flex-1">
+              Preview
+            </button>
+            {onSkip && (
+              <button onClick={() => onSkip(day)} className="btn-ghost text-xs">
+                Skip
+              </button>
+            )}
+          </>
         )}
         {status === 'pending' && day.type === 'rest' && (
           <span className="chip text-accent-blue border-accent-blue/30 bg-accent-blue/10">

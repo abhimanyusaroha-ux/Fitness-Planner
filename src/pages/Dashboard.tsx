@@ -5,15 +5,17 @@ import toast from 'react-hot-toast'
 import { Loader2, RefreshCw, Sparkles, LogOut } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
-import { generatePlan } from '@/lib/api'
-import { getCurrentWeek, todayDayName } from '@/lib/utils'
+import { generatePlan, reshufflePlan } from '@/lib/api'
+import { getCurrentWeek, todayDayName, DAYS } from '@/lib/utils'
 import { levelForXp } from '@/lib/xp'
-import type { WeeklyPlan, WorkoutLog } from '@/types'
+import type { WeeklyPlan, WorkoutLog, PlanDay, DayName } from '@/types'
 import WeekStrip from '@/components/dashboard/WeekStrip'
 import DayCard from '@/components/dashboard/DayCard'
 import StreakCounter from '@/components/ui/StreakCounter'
 import XPBar from '@/components/ui/XPBar'
 import ProgressRing from '@/components/ui/ProgressRing'
+import SkipModal from '@/components/ui/SkipModal'
+import { Heart } from 'lucide-react'
 
 const LOADING_MESSAGES = [
   'Calibrating your laziness threshold…',
@@ -30,6 +32,8 @@ export default function Dashboard() {
   const [generating, setGenerating] = useState(false)
   const [loadingMsg, setLoadingMsg] = useState(0)
   const week = getCurrentWeek()
+  const [skipTarget, setSkipTarget] = useState<PlanDay | null>(null)
+  const [reshuffling, setReshuffling] = useState(false)
 
   const loadPlan = useCallback(async () => {
     if (!user) return
@@ -96,6 +100,89 @@ export default function Dashboard() {
     }
   }
 
+  async function handleSkip(day: PlanDay, reason: string) {
+    if (!user || !plan || !profile) return
+    setReshuffling(true)
+    try {
+      const today = todayDayName()
+      const todayIdx = DAYS.indexOf(today)
+      const remaining = DAYS.slice(todayIdx + 1).filter(d => d !== day.day) as DayName[]
+      const completedSoFar = logs.filter(l => l.status === 'completed').map(l => l.day_of_week)
+
+      // 1. Log the skip
+      const dayIdx = DAYS.indexOf(day.day)
+      const scheduled = new Date(week.start)
+      scheduled.setDate(scheduled.getDate() + dayIdx)
+      const { error: logErr } = await supabase.from('workout_logs').insert({
+        user_id: user.id,
+        plan_id: plan.id,
+        day_of_week: day.day,
+        scheduled_date: scheduled.toISOString().slice(0, 10),
+        planned_workout: day,
+        status: 'skipped',
+        completion_percentage: 0,
+        skip_reason: reason,
+      })
+      if (logErr) console.error(logErr)
+
+      // 2. Ask the AI to reshuffle (if there are remaining days)
+      let resultMessage = "Skipped. No guilt."
+      if (remaining.length > 0) {
+        try {
+          const result = await reshufflePlan({
+            plan_id: plan.id,
+            skipped_day: day.day,
+            skip_reason: reason,
+            remaining_days: remaining,
+            current_energy: profile.default_energy,
+            original_plan: plan.plan_data,
+            completed_so_far: completedSoFar,
+          })
+
+          // Merge adjusted days back into plan_data
+          const mergedDays = plan.plan_data.days.map(d => {
+            const adj = result.adjustedDays.find((a: PlanDay) => a.day === d.day)
+            return adj ?? d
+          })
+          const newPlanData = {
+            ...plan.plan_data,
+            days: mergedDays,
+            weeklyGoal: result.adjustedWeeklyGoal || plan.plan_data.weeklyGoal,
+          }
+          const newAdjustmentLog = [
+            ...(plan.adjustment_log ?? []),
+            {
+              date: new Date().toISOString(),
+              reason,
+              what_changed: result.adjustmentSummary,
+            },
+          ]
+          const { error: planErr } = await supabase
+            .from('weekly_plans')
+            .update({
+              plan_data: newPlanData,
+              times_adjusted: (plan.times_adjusted ?? 0) + 1,
+              adjustment_log: newAdjustmentLog,
+            })
+            .eq('id', plan.id)
+          if (planErr) console.error(planErr)
+          resultMessage = result.supportiveMessage || result.adjustmentSummary
+        } catch (err) {
+          console.error('[reshuffle] failed', err)
+        }
+      }
+
+      toast.success(resultMessage)
+      await loadPlan()
+      setSkipTarget(null)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not skip'
+      toast.error(msg)
+    } finally {
+      setReshuffling(false)
+    }
+  }
+
   const lvl = profile ? levelForXp(profile.xp) : { level: 1, current: 0, nextNeeded: 100 }
   const completed = logs.filter(l => l.status === 'completed').length
   const totalWorkouts = plan?.plan_data.days.filter(d => d.type !== 'rest').length ?? 0
@@ -110,7 +197,10 @@ export default function Dashboard() {
           <div className="w-8 h-8 rounded-lg bg-gradient-brand grid place-items-center text-bg-primary font-bold">L</div>
           <span className="font-semibold">Lazy Fitness</span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          <Link to="/check-in" className="btn-ghost text-sm flex items-center gap-1.5">
+            <Heart size={14} /> Check in
+          </Link>
           <button onClick={signOut} className="btn-ghost text-sm flex items-center gap-1.5" aria-label="Sign out">
             <LogOut size={14} /> Sign out
           </button>
@@ -200,6 +290,7 @@ export default function Dashboard() {
                   log={logs.find(l => l.day_of_week === d.day)}
                   isToday={d.day === today}
                   index={i}
+                  onSkip={d.type !== 'rest' ? () => setSkipTarget(d) : undefined}
                 />
               ))}
             </div>
@@ -225,6 +316,15 @@ export default function Dashboard() {
           </>
         )}
       </main>
+
+      <SkipModal
+        open={!!skipTarget}
+        dayTitle={skipTarget?.title ?? ''}
+        onClose={() => !reshuffling && setSkipTarget(null)}
+        onSkip={async (reason) => {
+          if (skipTarget) await handleSkip(skipTarget, reason)
+        }}
+      />
     </div>
   )
 }
