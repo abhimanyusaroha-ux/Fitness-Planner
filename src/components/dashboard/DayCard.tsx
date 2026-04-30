@@ -29,31 +29,39 @@ const TYPE_COLOR: Record<PlanDay['type'], string> = {
 }
 
 export default function DayCard({ day, log, isToday, index, onSkip }: Props) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(isToday)
   const status = log?.status ?? 'pending'
   const isPast = !isToday && new Date(day.date + 'T23:59:59') < new Date()
   const isFuture = !isToday && !isPast
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
+      transition={{ delay: index * 0.05, duration: 0.4 }}
       className={cn(
-        'card p-4 transition',
-        isToday && 'border-accent-primary',
-        status === 'skipped' && 'opacity-60'
+        'card transition relative overflow-hidden',
+        isToday ? 'border-accent-primary/60 p-5 sm:p-6' : 'p-4',
+        status === 'skipped' && 'opacity-60',
+        status === 'completed' && 'border-accent-green/30'
       )}
     >
-      <div className="flex items-start gap-3">
+      {isToday && (
+        <div className="absolute -top-20 -right-20 w-48 h-48 bg-accent-primary/10 rounded-full blur-3xl pointer-events-none" />
+      )}
+      <div className="relative flex items-start gap-3">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 text-xs text-text-muted mb-1">
-            <span className="font-medium uppercase tracking-wide">{dayLabel(day.day)}</span>
-            {isToday && <span className="text-accent-primary font-semibold">· Today</span>}
+          <div className="flex items-center gap-2 text-xs text-text-muted mb-1.5">
+            <span className="font-semibold uppercase tracking-wider">{dayLabel(day.day)}</span>
+            {isToday && (
+              <span className="chip border-accent-primary/40 bg-accent-primary-dim text-accent-primary py-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent-primary animate-pulse-soft" /> Today
+              </span>
+            )}
           </div>
-          <h3 className="text-lg font-bold leading-tight">{day.title}</h3>
+          <h3 className={cn('font-bold leading-tight', isToday ? 'text-xl sm:text-2xl' : 'text-lg')}>{day.title}</h3>
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex flex-col items-end gap-1 shrink-0">
           <span className={cn('chip', TYPE_COLOR[day.type])}>{TYPE_LABELS[day.type]}</span>
           {day.type !== 'rest' && (
             <span className="chip">

@@ -1,17 +1,7 @@
-import { createClient } from '@supabase/supabase-js'
+// Demo mode — re-exports a localStorage-backed mock client that mimics the
+// Supabase JS API surface used by this app. No network calls are made.
+//
+// To swap back to the real Supabase, restore the previous implementation that
+// calls `createClient(url, anonKey)` from `@supabase/supabase-js`.
 
-const url = import.meta.env.VITE_SUPABASE_URL as string
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
-
-if (!url || !anonKey) {
-  // eslint-disable-next-line no-console
-  console.warn('[supabase] Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY — auth and data calls will fail.')
-}
-
-export const supabase = createClient(url ?? '', anonKey ?? '', {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
-})
+export { supabase } from './mockClient'

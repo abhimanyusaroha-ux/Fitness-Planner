@@ -15,8 +15,11 @@ interface Props {
 export default function OnboardingShell({ step, total, title, subtitle, onBack, children, footer }: Props) {
   const pct = Math.round((step / total) * 100)
   return (
-    <div className="min-h-screen flex flex-col px-6 py-6 max-w-md mx-auto w-full">
-      <div className="flex items-center gap-3 mb-6">
+    <div className="min-h-screen flex flex-col px-6 py-6 max-w-md mx-auto w-full relative">
+      {/* Background blob */}
+      <div className="blob bg-accent-primary/15 w-[400px] h-[400px] -top-32 right-0 float-slow pointer-events-none" />
+
+      <div className="flex items-center gap-3 mb-8 relative z-10">
         <button
           onClick={onBack}
           disabled={!onBack}
@@ -25,33 +28,33 @@ export default function OnboardingShell({ step, total, title, subtitle, onBack, 
         >
           <ArrowLeft size={18} />
         </button>
-        <div className="flex-1 h-1.5 bg-bg-elevated rounded-full overflow-hidden">
+        <div className="flex-1 h-2 bg-bg-elevated rounded-full overflow-hidden">
           <motion.div
-            className="h-full bg-gradient-brand"
+            className="h-full bg-gradient-brand rounded-full"
             initial={{ width: 0 }}
             animate={{ width: `${pct}%` }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
           />
         </div>
-        <span className="text-xs font-mono text-text-muted">
+        <span className="text-xs font-mono text-text-muted tabular-nums shrink-0">
           {step}/{total}
         </span>
       </div>
 
       <motion.div
         key={step}
-        initial={{ opacity: 0, x: 16 }}
+        initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -16 }}
-        transition={{ duration: 0.25 }}
-        className="flex-1 flex flex-col"
+        exit={{ opacity: 0, x: -20 }}
+        transition={{ duration: 0.3 }}
+        className="flex-1 flex flex-col relative z-10"
       >
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold leading-tight">{title}</h1>
-          {subtitle && <p className="text-text-secondary mt-1">{subtitle}</p>}
+        <div className="mb-7">
+          <h1 className="text-3xl font-bold leading-tight tracking-tight text-balance">{title}</h1>
+          {subtitle && <p className="text-text-secondary mt-2 leading-relaxed">{subtitle}</p>}
         </div>
         <div className="flex-1">{children}</div>
-        {footer && <div className="pt-4">{footer}</div>}
+        {footer && <div className="pt-6 sticky bottom-4 bg-gradient-to-t from-bg-primary via-bg-primary to-transparent pb-2">{footer}</div>}
       </motion.div>
     </div>
   )

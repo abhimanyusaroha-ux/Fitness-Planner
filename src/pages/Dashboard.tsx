@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
-import { Loader2, RefreshCw, Sparkles, LogOut } from 'lucide-react'
+import { Loader2, RefreshCw, Sparkles, LogOut, Target } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { generatePlan, reshufflePlan } from '@/lib/api'
@@ -190,12 +190,16 @@ export default function Dashboard() {
   const today = todayDayName()
 
   return (
-    <div className="min-h-screen pb-24">
-      {/* header */}
-      <header className="px-6 pt-6 pb-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-brand grid place-items-center text-bg-primary font-bold">L</div>
-          <span className="font-semibold">Lazy Fitness</span>
+    <div className="min-h-screen pb-24 relative">
+      {/* Background blobs */}
+      <div className="blob bg-accent-primary/15 w-[500px] h-[500px] -top-40 -left-20 float-slow pointer-events-none" />
+      <div className="blob bg-accent-blue/10 w-[600px] h-[600px] top-[60vh] -right-40 float-slow pointer-events-none" style={{ animationDelay: '6s' }} />
+
+      {/* Top nav */}
+      <header className="relative px-6 pt-6 pb-4 flex items-center justify-between max-w-3xl mx-auto z-10">
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <div className="w-9 h-9 rounded-xl bg-gradient-brand grid place-items-center text-bg-primary font-bold shadow-lg shadow-accent-primary/30 group-hover:scale-110 transition">L</div>
+          <span className="font-bold tracking-tight">Lazy Fitness</span>
         </Link>
         <div className="flex items-center gap-1">
           <Link to="/check-in" className="btn-ghost text-sm flex items-center gap-1.5">
@@ -207,42 +211,51 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <main className="px-6 max-w-2xl mx-auto space-y-5">
-        {/* Top header */}
-        <div className="card p-5">
-          <div className="flex items-start justify-between gap-4">
+      <main className="relative px-6 max-w-3xl mx-auto space-y-5 z-10">
+        {/* Hero header */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          className="card p-6 sm:p-7 relative overflow-hidden"
+        >
+          <div className="absolute -top-32 -right-32 w-72 h-72 bg-accent-primary/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="relative flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-mono text-text-muted uppercase tracking-wide">{week.label}</div>
-              <h1 className="text-xl font-bold mt-1">
+              <div className="text-xs font-mono text-text-muted uppercase tracking-wider">{week.label}</div>
+              <h1 className="text-3xl sm:text-4xl font-bold mt-2 tracking-tight">
                 Hey{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}.
               </h1>
               {plan && (
-                <p className="text-sm text-text-secondary italic mt-1.5">
+                <p className="text-text-secondary italic mt-2 leading-relaxed text-balance">
                   "{plan.plan_data.weeklyPhilosophy}"
                 </p>
               )}
             </div>
             {plan && (
-              <ProgressRing value={completionPct} label={`${completed}/${totalWorkouts}`} />
+              <ProgressRing value={completionPct} label={`${completed}/${totalWorkouts}`} size={92} />
             )}
           </div>
 
           {profile && (
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <StreakCounter count={profile.current_streak} />
-              <div className="flex-1 max-w-[180px]">
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-bg-elevated/50 border border-border-subtle p-3">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-text-muted mb-1">Streak</div>
+                <StreakCounter count={profile.current_streak} />
+              </div>
+              <div className="rounded-xl bg-bg-elevated/50 border border-border-subtle p-3">
                 <XPBar current={lvl.current} max={lvl.nextNeeded} level={lvl.level} />
               </div>
             </div>
           )}
 
           {plan && (
-            <div className="mt-4 pt-4 border-t border-border-subtle">
-              <div className="text-xs text-text-muted uppercase tracking-wide mb-1">This week's goal</div>
+            <div className="mt-5 pt-5 border-t border-border-subtle relative">
+              <div className="text-[10px] font-semibold text-accent-primary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <Target size={11} /> This week's goal
+              </div>
               <div className="text-sm">{plan.plan_data.weeklyGoal}</div>
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* Loading / empty / generating states */}
         {loading && (
@@ -252,30 +265,41 @@ export default function Dashboard() {
         )}
 
         {!loading && !plan && !generating && (
-          <div className="card p-8 text-center space-y-4">
-            <div className="text-3xl">🛋️</div>
-            <h2 className="text-lg font-bold">No plan for this week yet</h2>
-            <p className="text-text-secondary text-sm">
-              Tap the button. AI will build something realistic in about 10 seconds.
-            </p>
-            <button onClick={handleGenerate} className="btn-primary inline-flex items-center gap-2">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            className="card p-10 text-center space-y-5"
+          >
+            <div className="text-6xl">🛋️</div>
+            <div className="space-y-2">
+              <h2 className="text-xl font-bold">No plan for this week yet</h2>
+              <p className="text-text-secondary text-sm max-w-md mx-auto">
+                Tap the button. The AI will build something realistic in a few seconds.
+              </p>
+            </div>
+            <button onClick={handleGenerate} className="btn-primary inline-flex items-center gap-2 text-base px-6 py-3.5">
               <Sparkles size={16} /> Generate this week's plan
             </button>
-          </div>
+          </motion.div>
         )}
 
         {generating && (
-          <div className="card p-8 text-center space-y-3">
-            <Loader2 className="animate-spin mx-auto text-accent-primary" />
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            className="card p-10 text-center space-y-4"
+          >
+            <div className="relative w-16 h-16 mx-auto">
+              <div className="absolute inset-0 bg-gradient-brand opacity-30 blur-xl rounded-full animate-pulse-soft" />
+              <Loader2 className="animate-spin text-accent-primary w-16 h-16 relative" />
+            </div>
             <motion.div
               key={loadingMsg}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-text-secondary text-sm"
+              className="text-text-secondary"
             >
               {LOADING_MESSAGES[loadingMsg]}
             </motion.div>
-          </div>
+          </motion.div>
         )}
 
         {plan && !generating && (
