@@ -42,7 +42,7 @@ export default function Landing() {
       <nav className="relative px-6 py-5 max-w-6xl mx-auto flex items-center justify-between z-10">
         <Link to="/" className="flex items-center gap-2.5 group">
           <div className="w-9 h-9 rounded-xl bg-gradient-brand grid place-items-center text-bg-primary font-bold text-lg shadow-lg shadow-accent-primary/30 group-hover:scale-110 transition">L</div>
-          <span className="font-bold text-lg tracking-tight">Lazy Fitness</span>
+          <span className="font-bold text-lg tracking-tight">Show Up</span>
         </Link>
         <div className="flex items-center gap-2">
           <a href="#how" className="hidden sm:block btn-ghost text-sm">How it works</a>
@@ -177,7 +177,7 @@ export default function Landing() {
           <div className="card p-6 border-accent-primary/40 relative overflow-hidden">
             <div className="absolute -top-20 -right-20 w-64 h-64 bg-accent-primary/20 rounded-full blur-3xl pointer-events-none" />
             <div className="chip border-accent-primary/40 bg-accent-primary-dim text-accent-primary mb-5 relative">
-              <Check size={12} /> Lazy Fitness
+              <Check size={12} /> Show Up Fitness
             </div>
             <ul className="space-y-4 relative">
               {COMPARISONS.map((c, i) => (
@@ -333,7 +333,7 @@ export default function Landing() {
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-md bg-gradient-brand grid place-items-center text-bg-primary font-bold text-xs">L</div>
-            © Lazy Fitness Planner
+            © Show Up Fitness
           </div>
           <div>Made for humans by a human (and Claude AI)</div>
         </div>

@@ -1,4 +1,6 @@
-# Lazy Fitness Planner
+# Show Up Fitness
+
+> _(formerly Lazy Fitness Planner — same product, more positive name)_
 
 A brutally honest, no-judgment AI fitness app. Tell it your real schedule, real energy, and real equipment (none is fine). Get a weekly plan you'll actually follow.
 

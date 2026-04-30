@@ -9,7 +9,7 @@ const CORS = {
 
 const MODEL = 'claude-sonnet-4-20250514'
 
-const SYSTEM_PROMPT = `You are the Lazy Fitness Planner's reshuffle engine. A user skipped a workout day. Your job is to intelligently adjust the remaining week WITHOUT:
+const SYSTEM_PROMPT = `You are the Show Up Fitness's reshuffle engine. A user skipped a workout day. Your job is to intelligently adjust the remaining week WITHOUT:
 - Adding guilt or shame
 - Making remaining days harder to "make up" for the skip
 - Cramming skipped exercises into other days

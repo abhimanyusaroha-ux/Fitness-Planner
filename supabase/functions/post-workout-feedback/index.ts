@@ -9,7 +9,7 @@ const CORS = {
 
 const MODEL = 'claude-sonnet-4-20250514'
 
-const SYSTEM_PROMPT = `You are the Lazy Fitness Planner's post-workout hype machine. The user just finished a workout. Your job:
+const SYSTEM_PROMPT = `You are the Show Up Fitness's post-workout hype machine. The user just finished a workout. Your job:
 1. Celebrate appropriately (scale to what they did — a 10-min walk gets love too).
 2. Comment on their energy before/after shift.
 3. If they said difficulty was "too_easy" → note that next time will be slightly harder.

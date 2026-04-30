@@ -199,7 +199,7 @@ export default function Dashboard() {
       <header className="relative px-6 pt-6 pb-4 flex items-center justify-between max-w-3xl mx-auto z-10">
         <Link to="/" className="flex items-center gap-2.5 group">
           <div className="w-9 h-9 rounded-xl bg-gradient-brand grid place-items-center text-bg-primary font-bold shadow-lg shadow-accent-primary/30 group-hover:scale-110 transition">L</div>
-          <span className="font-bold tracking-tight">Lazy Fitness</span>
+          <span className="font-bold tracking-tight">Show Up</span>
         </Link>
         <div className="flex items-center gap-1">
           <Link to="/check-in" className="btn-ghost text-sm flex items-center gap-1.5">
